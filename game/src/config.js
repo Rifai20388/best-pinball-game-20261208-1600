@@ -7,7 +7,9 @@ export const TABLE = {
   wall: 14,
   ballRadius: 9,
   gravity: 1500,
-  maxSpeed: 1400,
+  // Above the strongest plunger launch (1850): the launch must not be
+  // clamped on its way up, or the ball never clears the top arc.
+  maxSpeed: 1900,
   restitution: 0.42,
   airDrag: 0.12,
   ballsPerGame: 3,
@@ -60,8 +62,11 @@ export const FLIPPER = {
 
 export const PLUNGER = {
   laneX: 452,
-  minPower: 260,
-  maxPower: 1180,
+  // The ball must climb ~715 px against gravity 1500 to get over the top,
+  // which needs about 1470 px/s: a charge below ~40% falls back into the
+  // lane (a soft launch), a full charge clears the arc with speed to spare.
+  minPower: 1200,
+  maxPower: 1850,
   chargeSeconds: 1.1,
 };
 

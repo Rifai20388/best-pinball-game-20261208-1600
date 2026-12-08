@@ -55,7 +55,7 @@ export class AuroraPinball {
     this.popups = [];
     this.resetGame();
     this.message = null;
-    this.demoTargetPower = 0.7;
+    this.demoTargetPower = 0.85;
     this.demoWait = 0.6;
   }
 
@@ -363,10 +363,12 @@ export class AuroraPinball {
       }
     }
 
-    // Fell back into the plunger lane while slow: re-plunge, no ball lost.
+    // Fell back into the plunger lane while slow or falling: re-plunge,
+    // no ball lost. A ball still rising out of a launch (vy < 0) never
+    // triggers this — it starts at restY 745, below the 730 line.
     if (this.ball.x > this.table.laneDividerX + 4 && this.ball.y > 200) {
       const speed = Math.hypot(this.ball.vx, this.ball.vy);
-      if (speed < 170 || this.ball.y > 730) {
+      if (speed < 170 || (this.ball.y > 730 && this.ball.vy > 0)) {
         this.mode = 'plunger';
         this.placeBallInLane();
         this.showMessage('BACK IN THE LANE', 'Launch again');
@@ -386,7 +388,7 @@ export class AuroraPinball {
       this.demoWait -= dt;
       if (this.demoWait <= 0) {
         this.startGame();
-        this.demoTargetPower = 0.55 + this.rng() * 0.4;
+        this.demoTargetPower = 0.7 + this.rng() * 0.3;
       }
       return;
     }
@@ -395,7 +397,7 @@ export class AuroraPinball {
       if (this.demoWait <= 0) {
         this.demoWait = 0.6;
         this.startGame();
-        this.demoTargetPower = 0.55 + this.rng() * 0.4;
+        this.demoTargetPower = 0.7 + this.rng() * 0.3;
       }
       return;
     }

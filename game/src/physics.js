@@ -74,6 +74,7 @@ export class Flipper {
     this.restAngle = restAngle;
     this.activeAngle = activeAngle;
     this.angle = restAngle;
+    this.prevAngle = restAngle;
     this.angularVel = 0;
     this.pressed = false;
   }
@@ -89,21 +90,35 @@ export class Flipper {
   update(dt) {
     const target = this.pressed ? this.activeAngle : this.restAngle;
     const speed = this.pressed ? 22 : 9;
-    const prev = this.angle;
+    this.prevAngle = this.angle;
     const diff = target - this.angle;
     const step = Math.max(-speed * dt, Math.min(speed * dt, diff));
     this.angle += step;
-    this.angularVel = dt > 0 ? (this.angle - prev) / dt : 0;
+    this.angularVel = dt > 0 ? (this.angle - this.prevAngle) / dt : 0;
   }
 
   /**
    * Collide the ball with the flipper segment. The snap adds the tip's
    * surface speed to the ball, which is what makes a flip feel powerful.
-   * Returns the impact speed (0 when no hit).
+   * The segment moves up to ~11 px a step while snapping, so the collision
+   * is resolved against four interpolated positions between the previous
+   * and current angle — otherwise the ball can tunnel through a flipper
+   * that swept past it in one step. Returns the impact speed (0 when no hit).
    */
   collide(ball, restitution) {
-    const tip = this.tip();
-    const c = closestOnSegment(ball.x, ball.y, this.px, this.py, tip.x, tip.y);
+    let hit = 0;
+    const steps = 4;
+    for (let i = 1; i <= steps; i++) {
+      const a = this.prevAngle + ((this.angle - this.prevAngle) * i) / steps;
+      const tipX = this.px + Math.cos(a) * this.length;
+      const tipY = this.py + Math.sin(a) * this.length;
+      hit = Math.max(hit, this.collideAt(ball, tipX, tipY, restitution));
+    }
+    return hit;
+  }
+
+  collideAt(ball, tipX, tipY, restitution) {
+    const c = closestOnSegment(ball.x, ball.y, this.px, this.py, tipX, tipY);
     if (c.d >= ball.r || c.d === 0) return 0;
     const nx = (ball.x - c.x) / c.d;
     const ny = (ball.y - c.y) / c.d;

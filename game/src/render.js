@@ -173,8 +173,7 @@ function drawBumpers(ctx, table, time) {
   ctx.restore();
 }
 
-function drawSlings(ctx, table) {
-  ctx.save();
+function drawSlings(ctx, table) {  ctx.save();
   for (const s of table.slings) {
     ctx.beginPath();
     ctx.moveTo(s.x1, s.y1);
